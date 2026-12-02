@@ -1,0 +1,23 @@
+TOURNEE - projet pret pour GitHub
+
+CONTENU (tout doit etre envoye sur GitHub):
+  package.json
+  capacitor.config.json
+  src/index.html            (l'application)
+  assets/                   (icone de l'app, 3 images)
+  .github/workflows/build.yml   (fabrique l'APK automatiquement)
+
+ETAPES
+1. github.com > compte gratuit > New repository > nom "tournee" > Private > Create.
+2. Decompresse le zip. Ouvre le dossier "tournee" et envoie SON CONTENU (pas le dossier lui-meme)
+   via "uploading an existing file".
+3. ATTENTION: le dossier ".github" est cache sur Mac/Linux/certains telephones.
+   - Mac: Cmd + Shift + Point pour l'afficher.
+   - Sinon: Add file > Create new file > nom exact:  .github/workflows/build.yml
+     puis copie-colle le contenu de build-yml-a-copier.txt > Commit changes.
+4. Onglet Actions > "Build APK" > attends 5 a 8 minutes (rond vert = reussi).
+   (Si l'onglet demande d'activer les workflows, clique "I understand... enable".)
+5. Ouvre l'execution terminee > Artifacts > tournee-apk > telecharge > decompresse > installe app-debug.apk
+   (Android demande d'autoriser l'installation depuis cette source).
+
+MISE A JOUR: remplace src/index.html sur GitHub, le build se relance tout seul.

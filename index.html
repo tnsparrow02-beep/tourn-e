@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tournée</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{--bg:#EEF1F4;--card:#fff;--ink:#142030;--mut:#5B6B7B;--line:#D6DCE3;--acc:#0A6C8C;--accfg:#fff;
+--todo:#8A94A0;--done:#1E8A4C;--absent:#C2410C;--ret:#B3261E;--later:#7A4FC2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E151C;--card:#17212B;--ink:#E8EEF3;--mut:#93A3B2;--line:#27343F;--acc:#4FB6D6;--accfg:#06222C;--done:#4CC77F;--absent:#F08A52;--ret:#F0766D;--later:#B394F0;--todo:#7B8793}}
+:root[data-theme="dark"]{--bg:#0E151C;--card:#17212B;--ink:#E8EEF3;--mut:#93A3B2;--line:#27343F;--acc:#4FB6D6;--accfg:#06222C;--done:#4CC77F;--absent:#F08A52;--ret:#F0766D;--later:#B394F0;--todo:#7B8793}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.4 Inter,Cairo,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px 14px 110px}
+h1{font-size:26px;font-weight:800;margin:6px 0 2px;letter-spacing:-.02em}
+.sub{color:var(--mut);margin:0 0 14px;font-size:14px}
+.sum{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line);margin:10px 0}
+.bar i{display:block;height:100%}
+.nums{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center;font-size:13px}
+.nums b{font-size:20px;font-weight:800;display:block}
+.cash{display:flex;gap:18px;border-top:1px solid var(--line);margin-top:12px;padding-top:10px;font-size:14px;color:var(--mut)}
+.cash b{color:var(--ink);font-size:18px;font-weight:800;display:block}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 10px}
+button,.btn{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 14px;min-height:44px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pri{background:var(--acc);color:var(--accfg);border-color:var(--acc);font-weight:600}
+input[type=search],input[type=text],input[type=tel],input[type=number]{font:inherit;width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px}
+.chip{white-space:nowrap;padding:6px 12px;min-height:36px;border-radius:18px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.c{background:var(--card);border:1px solid var(--line);border-inline-start:6px solid var(--st,var(--todo));border-radius:12px;padding:12px;margin:0 0 10px}
+.c.fin{opacity:.62}
+.c{border-radius:16px;padding:14px}
+.c.next{box-shadow:0 0 0 2px var(--acc);border-inline-start-color:var(--acc)}
+.c.next .tag{color:var(--acc);font-weight:600}
+.row .btn.call{background:var(--acc);color:var(--accfg);border-color:var(--acc);font-weight:600}
+.sum{border-radius:18px;padding:16px}
+h1{font-size:30px}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.nm{font-weight:600;font-size:17px;overflow-wrap:anywhere}
+.ad{color:var(--mut);font-size:14px;margin:2px 0;overflow-wrap:anywhere}
+.am{font-weight:800;white-space:nowrap}
+.tag{font-size:12px;color:var(--mut)}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.row button,.row .btn{flex:1 1 0;padding:8px 6px;font-size:14px;min-width:64px}
+.st button[aria-pressed=true]{background:var(--st2);border-color:var(--st2);color:#fff;font-weight:600}
+.empty{text-align:center;color:var(--mut);padding:36px 12px;border:2px dashed var(--line);border-radius:14px}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);width:min(92vw,480px);padding:16px;max-height:86vh}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+pre{white-space:pre-wrap;font-size:12px;max-height:50vh;overflow:auto;background:var(--bg);padding:8px;border-radius:8px}
+.msg{margin:8px 0;font-size:14px;color:var(--acc)}
+#lock{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;align-items:center;justify-content:center;padding:20px}
+#lock.on{display:flex}
+#lock .box{width:min(100%,380px)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0}
+.cal button{min-height:46px;padding:2px;flex-direction:column;font-size:14px;line-height:1.1}
+.cal small{font-size:10px;color:var(--mut)}
+.cal .has{border-color:var(--acc)}
+.cal .sel{background:var(--ink);color:var(--bg)}
+.cal .sel small{color:var(--bg)}
+.ban{background:var(--card);border:1px solid var(--acc);border-radius:10px;padding:8px 12px;margin:10px 0;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ban[hidden]{display:none}
+.tools[hidden]{display:none}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.tot{border-top:1px solid var(--line);margin-top:12px;padding-top:8px}
+.tot div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.tot .big{font-weight:800;font-size:19px}
+#lock .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 20px}
+#lock h1,#lock .sub{text-align:center}
+#lock input{width:100%}
+#lock .row button{width:100%}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:8px 0 4px}
+.seg button{border:0;border-radius:0;background:none;min-height:46px}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--accfg);font-weight:600}
+.bar2{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(6,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.bar2 button{flex-direction:column;gap:3px;border:0;border-radius:0;background:none;min-height:60px;padding:6px 2px;font-size:11px;color:var(--mut)}
+.bar2 button:first-child{color:var(--acc);font-weight:600}
+.bar2 svg{display:block}
+[data-lang][aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:root{--bg:#F2F5FA;--card:#fff;--ink:#0E1A2E;--mut:#5B6B83;--line:#E1E7F0;--acc:#1B5BE0;--accfg:#fff;--todo:#64748B;--done:#0F9D58;--absent:#E8710A;--ret:#D92D20;--later:#7C5CE0;--band:linear-gradient(160deg,#0A2342,#1650B8)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0A1220;--card:#111C30;--ink:#E8EEF8;--mut:#8CA0BD;--line:#1F2E48;--acc:#5B97FF;--accfg:#06142C;--todo:#8DA0BA;--done:#3DD68C;--absent:#FF9F4A;--ret:#FF7A70;--later:#A992FF;--band:linear-gradient(160deg,#0B1A33,#12356B)}}
+:root[data-theme="dark"]{--bg:#0A1220;--card:#111C30;--ink:#E8EEF8;--mut:#8CA0BD;--line:#1F2E48;--acc:#5B97FF;--accfg:#06142C;--todo:#8DA0BA;--done:#3DD68C;--absent:#FF9F4A;--ret:#FF7A70;--later:#A992FF;--band:linear-gradient(160deg,#0B1A33,#12356B)}
+body{position:relative}
+body::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:calc(-1*env(safe-area-inset-top,0px));height:calc(185px + env(safe-area-inset-top,0px));background:var(--band);border-radius:0 0 28px 28px}
+main>h1{color:#fff;font-size:26px;font-weight:700;letter-spacing:-.01em;margin:4px 0 0}
+main>.sub{color:#B9CBEA;margin:2px 0 16px}
+.sum{border:0;border-radius:18px;box-shadow:0 10px 28px rgba(10,35,66,.18)}
+.bar{height:10px;border-radius:5px}
+.nums div{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px}
+.nums b{font-size:22px;line-height:1.1;color:var(--ink)}
+.nums svg,.c svg,.bar2 svg{width:20px;height:20px;display:block}
+.c{box-shadow:0 1px 3px rgba(10,35,66,.06)}
+.am{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:14px}
+.c .row:not(.st),.c .st{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.c .row button,.c .row .btn{flex-direction:column;gap:3px;font-size:11px;font-weight:600;padding:8px 2px;min-height:54px;min-width:0;border-radius:12px}
+.c .row:not(.st) .btn:nth-child(2){color:var(--done)}
+.c .row:not(.st) .btn:nth-child(3){color:var(--acc)}
+.c .row:not(.st) .btn.call{color:var(--accfg)}
+.c .st svg{width:18px;height:18px}
+.c .ad svg{width:14px;height:14px;display:inline-block;vertical-align:-2px;margin-inline-end:5px}
+.chip[aria-pressed=true]{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+.bar2{box-shadow:0 -4px 18px rgba(10,35,66,.1)}
+.bar2 button{font-weight:600}
+.bar2 svg{width:24px;height:24px}
+#lock .logo{display:block;width:76px;height:76px;margin:0 auto 12px}
+dialog{margin:auto auto 0;width:100%;max-width:560px;max-height:88vh;overflow:auto;border:0;border-radius:22px 22px 0 0;padding:8px 16px calc(18px + env(safe-area-inset-bottom,0px));transform:translateY(var(--dy,0px));transition:transform .2s ease;overscroll-behavior:contain}
+dialog[open]{animation:sheet .22s ease-out}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:translateY(0)}}
+dialog::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 12px}
+dialog::backdrop{background:rgba(8,18,36,.55)}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="hi">Tournée du jour</h1>
+  <p class="sub" id="date"></p>
+  <div class="ban" id="ban" hidden></div>
+
+  <section class="sum" aria-label="Résumé">
+    <div class="nums" id="nums"></div>
+    <div class="bar" id="bar" role="img" aria-label="Avancement"></div>
+    <div class="cash" id="cash"></div>
+  </section>
+
+  <div class="tools" hidden>
+    <button class="pri" id="imp">Importer PDF</button>
+    <button id="add">Ajouter client</button>
+    <button id="cal">Calendrier</button>
+    <button id="map">Carte du jour</button>
+    <button id="prof">Profil</button>
+    <button id="sum">Résumé à envoyer</button>
+    <button id="th">Clair / sombre</button>
+    <button id="raw">Texte extrait</button>
+    <button id="reset">Nouvelle journée</button>
+    <input type="file" id="file" accept="application/pdf" hidden>
+  </div>
+  <div class="msg" id="msg" role="status"></div>
+
+  <input type="search" id="q" placeholder="Chercher nom, téléphone, adresse" aria-label="Chercher">
+  <div class="chips" id="chips"></div>
+  <div id="list"></div>
+</main>
+
+<dialog id="dlg">
+  <h2 id="dt" style="margin:0 0 4px;font-size:20px">Client</h2>
+  <label for="f1">Nom</label><input type="text" id="f1">
+  <label for="f2">Téléphone</label><input type="tel" id="f2" inputmode="tel">
+  <label for="f3">Adresse</label><input type="text" id="f3">
+  <label for="f4">Montant à encaisser (DT)</label><input type="number" id="f4" step="0.001" inputmode="decimal">
+  <label for="f5">Note</label><input type="text" id="f5">
+  <div class="row" style="margin-top:16px">
+    <button id="del" style="color:var(--ret)">Supprimer</button>
+    <button id="cancel">Annuler</button>
+    <button class="pri" id="save">Enregistrer</button>
+  </div>
+</dialog>
+
+<nav class="bar2" id="nav" aria-label="Outils"></nav>
+
+<dialog id="bildlg">
+  <h2 style="margin:0 0 2px;font-size:20px">Bilan du jour</h2>
+  <p class="sub" id="bsub"></p>
+  <label>Ce que tu prends (laisse vide si 0)</label>
+  <div class="g2">
+    <div><label for="r1">Tarif par colis livré</label><input type="number" id="r1" step="0.001" inputmode="decimal" min="0"></div>
+    
+    <div><label for="r3">Tarif par retour</label><input type="number" id="r3" step="0.001" inputmode="decimal" min="0"></div>
+    
+  </div>
+  <div id="btot"></div>
+  <div class="row" style="margin-top:16px"><button id="bshare">Partager</button><button class="pri" id="bclose">Fermer</button></div>
+</dialog>
+
+<dialog id="setdlg">
+  <h2 style="margin:0 0 4px;font-size:20px">Réglages</h2>
+  <label>Langue</label>
+  <div class="row"><button data-lang="fr">Français</button><button data-lang="ar">العربية</button></div>
+  <label>Affichage</label>
+  <div class="row"><button data-go="th">Clair / sombre</button></div>
+  <label>Compte</label>
+  <div class="row"><button data-go="prof">Profil et mot de passe</button></div>
+  <label>Données</label>
+  <div class="row"><button data-go="raw">Texte extrait du PDF</button><button data-go="reset" style="color:var(--ret)">Vider la journée</button></div>
+  <div class="row" style="margin-top:16px"><button class="pri" id="setclose">Fermer</button></div>
+</dialog>
+
+<div id="lock"><div class="box">
+  <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0A2342"/><stop offset="1" stop-color="#1650B8"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lg)"/><path d="M32 14l16 9v18l-16 9-16-9V23z" fill="#fff"/><path d="M16 23l16 9 16-9M32 32v18" stroke="#1650B8" stroke-width="2.5" fill="none" stroke-linejoin="round"/><circle cx="48" cy="16" r="6" fill="#FFB020" stroke="#fff" stroke-width="2"/></svg>
+  <h1>Tournée</h1><p class="sub" id="ls"></p>
+  <div class="seg" id="tabs"><button data-tab="in">Connexion</button><button data-tab="new">Créer un compte</button></div>
+  <div id="alist"></div><div id="nmbox"><label for="p1">Nom d’utilisateur</label><input type="text" id="p1" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
+  <div id="setup">
+    
+    <label for="p2">Société de livraison</label><input type="text" id="p2" autocomplete="off">
+  </div>
+  <div id="pwbox"><label for="p3">Mot de passe</label><input type="password" id="p3" autocomplete="current-password"></div>
+  <div class="msg" id="lm" role="alert"></div>
+  <div class="row"><button class="pri" id="lgo">Entrer</button></div>
+  <div class="row"><button data-tab="in" id="lback">Autre compte</button></div>
+  <div class="row"><button id="lforg" style="color:var(--ret)">Mot de passe oublié</button></div>
+</div></div>
+
+<dialog id="caldlg">
+  <div class="top"><button id="cp" aria-label="Mois précédent">‹</button><b id="cm" style="align-self:center"></b><button id="cn" aria-label="Mois suivant">›</button></div>
+  <div class="cal" id="cg"></div>
+  <div class="row"><button id="ct">Aujourd’hui</button><button id="cc">Fermer</button></div>
+</dialog>
+
+<dialog id="profdlg">
+  <h2 style="margin:0 0 4px;font-size:20px">Profil</h2>
+  <label for="q1">Nom</label><input type="text" id="q1">
+  <label for="q2">Société de livraison</label><input type="text" id="q2">
+  <label for="q3">Mot de passe (optionnel, vide = inchangé)</label><input type="password" id="q3" autocomplete="off">
+  <div class="row" style="margin-top:16px"><button id="plock">Changer de compte</button><button id="prm">Retirer le mot de passe</button><button id="pcancel">Annuler</button><button class="pri" id="psave">Enregistrer</button></div>
+</dialog>
+
+<dialog id="rawdlg">
+  <h2 style="margin:0 0 8px;font-size:20px">Texte extrait du PDF</h2>
+  <p class="sub">Les colonnes sont séparées par |</p>
+  <pre id="rawtxt"></pre>
+  <div class="row"><button id="rawclose">Fermer</button></div>
+</dialog>
+
+<script>
+const $=s=>document.querySelector(s);
+const ST=[["todo","En cours","--todo"],["done","Livré","--done"],["absent","Absent","--absent"],["later","Reporté","--later"],["ret","Retour","--ret"]];
+let KEY="livreur-v1";
+let S={clients:[],filter:"all",raw:"",days:{},date:"",places:{},rates:{},prof:null,view:new Date()};
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const TODAY=()=>iso(new Date());
+function setDay(k){S.date=k;S.clients=(S.days[k]&&S.days[k].clients)||[];}
+let editing=null;
+
+function load(){try{const t=localStorage.getItem(KEY);if(t){const d=JSON.parse(t);S.raw=d.raw||"";S.days=d.days||{};S.places=d.places||{};S.prof=d.prof||null;S.rates=d.rates||{};if(d.clients&&d.clients.length&&!d.days)S.days[TODAY()]={clients:d.clients};}}catch(e){}setDay(TODAY());}
+function save(){if(S.clients.length)S.days[S.date]={clients:S.clients};else delete S.days[S.date];try{localStorage.setItem(KEY,JSON.stringify({days:S.days,raw:S.raw,places:S.places,rates:S.rates,prof:S.prof}));}catch(e){}}
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const money=n=>(Math.round(n*1000)/1000).toLocaleString("fr-FR",{minimumFractionDigits:0,maximumFractionDigits:3})+" DT";
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const waNum=p=>{const d=String(p).replace(/\D/g,"");return d.length===8?"216"+d:d;};
+
+/* ---------- PDF ---------- */
+const PH=/(?:\+?216[\s.-]?)?\b([2-579]\d[\s.-]?\d{3}[\s.-]?\d{3})\b/;
+async function extract(file){
+  pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+  const lines=[];
+  for(let p=1;p<=pdf.numPages;p++){
+    const tc=await (await pdf.getPage(p)).getTextContent();
+    const rows=[];
+    for(const it of tc.items){
+      if(!it.str.trim())continue;
+      const x=it.transform[4],y=it.transform[5];
+      let r=rows.find(r=>Math.abs(r.y-y)<3);
+      if(!r){r={y,its:[]};rows.push(r);}
+      r.its.push({x,w:it.width,s:it.str.trim()});
+    }
+    rows.sort((a,b)=>b.y-a.y);
+    for(const r of rows){
+      r.its.sort((a,b)=>a.x-b.x);
+      const cells=[];let cur="",end=null;
+      for(const t of r.its){
+        if(end!==null&&t.x-end>12){cells.push(cur);cur=t.s;}else cur+=(cur?" ":"")+t.s;
+        end=t.x+t.w;
+      }
+      cells.push(cur);
+      lines.push(cells);
+    }
+  }
+  return lines;
+}
+function parse(lines){
+  const out=[];
+  for(const cells of lines){
+    const joined=cells.join(" ");
+    const pi=cells.findIndex(c=>PH.test(c));
+    if(pi<0){
+      if(out.length&&cells.length<=2&&!/total|page|date/i.test(joined))out[out.length-1].address+=" "+joined;
+      continue;
+    }
+    const m=cells[pi].match(PH);
+    const phone=m[1].replace(/\D/g,"");
+    let rest=cells.filter((_,i)=>i!==pi);
+    const left=cells[pi].replace(PH,"").replace(/^\W+|\W+$/g,"");
+    if(left)rest.push(left);
+    let amount=0,ref="";
+    let ai=rest.findIndex(c=>/^\d+(?:[.,]\d{1,3})?\s*(?:DT|TND|dt)$/i.test(c));
+    if(ai<0){for(let i=rest.length-1;i>=0;i--){if(/^\d+[.,]\d{1,3}$/.test(rest[i])){ai=i;break;}}}
+    if(ai>=0){amount=parseFloat(rest[ai].replace(/[^\d.,]/g,"").replace(",","."))||0;rest.splice(ai,1);}
+    const ri=rest.findIndex(c=>/^[A-Z0-9-]{6,}$/i.test(c)&&/\d/.test(c)&&/[A-Z-]/i.test(c));
+    if(ri>=0){ref=rest[ri];rest.splice(ri,1);}
+    rest=rest.filter(c=>!/^\d{1,3}$/.test(c));
+    out.push({id:uid(),name:rest[0]||"Client",phone,address:rest.slice(1).join(", "),amount,note:ref,status:"todo"});
+  }
+  out.forEach(c=>c.address=c.address.trim());
+  return out;
+}
+
+/* ---------- Render ---------- */
+function render(){
+  const cl=S.clients;
+  $("#date").textContent=new Date(S.date+"T12:00:00").toLocaleDateString(LOC(),{weekday:"long",day:"numeric",month:"long"})+(S.prof?" · "+S.prof.company:"");
+  $("#hi").textContent=S.prof?"Salut "+S.prof.name:"Tournée";
+  $("#ban").hidden=S.date===TODAY();
+  $("#ban").innerHTML=`<span>Tu consultes une autre journée</span><button data-today="1">Aujourd’hui</button>`;
+  const n=k=>cl.filter(c=>c.status===k).length;
+  $("#nums").innerHTML=ST.map(([k,l])=>`<div style="color:var(${ST.find(s=>s[0]===k)[2]})">${ic(SI[k])}<b>${n(k)}</b><span style="color:var(--mut)">${l}</span></div>`).join("");
+  const tot=cl.length||1;
+  $("#bar").innerHTML=ST.filter(s=>s[0]!=="todo").map(([k,l,v])=>`<i style="width:${n(k)/tot*100}%;background:var(${v})"></i>`).join("");
+  const sum=f=>cl.filter(f).reduce((a,c)=>a+(+c.amount||0),0);
+  $("#cash").innerHTML=`<div><b>${money(sum(c=>c.status==="done"))}</b>Encaissé</div><div><b>${money(sum(c=>c.status==="todo"||c.status==="later"))}</b>Encore à encaisser</div>`;
+  $("#chips").innerHTML=[["all","Tous"],["open","À faire"],...ST.slice(1).map(s=>[s[0],s[1]])].map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${S.filter===k}">${l}</button>`).join("");
+  const q=$("#q").value.trim().toLowerCase();
+  let rows=cl.filter(c=>{
+    if(S.filter==="open"&&!(c.status==="todo"||c.status==="later"))return false;
+    if(S.filter!=="all"&&S.filter!=="open"&&c.status!==S.filter)return false;
+    return !q||(c.name+" "+c.phone+" "+c.address+" "+c.note).toLowerCase().includes(q);
+  });
+  const rank={todo:0,later:1,absent:2,ret:3,done:4};
+  rows=rows.map((c,i)=>[c,i]).sort((a,b)=>rank[a[0].status]-rank[b[0].status]||a[1]-b[1]).map(x=>x[0]);
+  if(!rows.length){
+    $("#list").innerHTML=`<div class="empty">${cl.length?"Aucun client dans ce filtre.":"Aucune liste pour le moment.<br>Touche Importer PDF pour charger la liste de la société."}</div>`;
+    return;
+  }
+  $("#list").innerHTML=rows.map(c=>{
+    const s=ST.find(x=>x[0]===c.status);const nx=c===rows.find(r=>r.status==="todo");
+    const map="https://www.google.com/maps/search/?api=1&query="+(c.lat?c.lat+","+c.lng:encodeURIComponent(c.address||c.name));
+    return `<article class="c ${c.status==="done"?"fin":""} ${nx?"next":""}" style="--st:var(${s[2]})">
+      <div class="top"><div>${nx?'<div class="tag">Prochain arrêt</div>':""}<div class="nm">${esc(c.name)}</div><div class="ad">${ic("pin")}${esc(c.address)||"Adresse non trouvée"}</div><div class="ad" dir="ltr" style="text-align:start">${ic("phone")}${esc(c.phone)}</div>${c.note?`<div class="tag">${esc(c.note)}</div>`:""}${c.t&&c.status!=="todo"?`<div class="tag"><span>${s[1]}</span> · ${c.t}</div>`:""}</div>
+      <div class="am">${c.amount?money(c.amount):"Payé"}</div></div>
+      <div class="row">
+        <a class="btn call" href="tel:+216${esc(c.phone)}">${ic("phone")}Appel</a>
+        <a class="btn" target="_blank" rel="noopener" href="https://wa.me/${waNum(c.phone)}?text=${encodeURIComponent(msgFor(c))}">${ic("chat")}WhatsApp</a>
+        <a class="btn" target="_blank" rel="noopener" href="${map}">${ic("nav")}GPS</a>
+        <button data-p="${c.id}">${ic("pin")}${c.lat?"Position ✓":"Position"}</button>
+        <button data-e="${c.id}">${ic("edit")}Modifier</button>
+      </div>
+      <div class="row st">${ST.map(([k,l,v])=>`<button data-s="${c.id}:${k}" style="--st2:var(${v})" aria-pressed="${c.status===k}">${ic(SI[k])}${l}</button>`).join("")}</div>
+    </article>`;
+  }).join("");
+}
+
+/* ---------- Actions ---------- */
+function note(t){$("#msg").textContent=t;}
+$("#imp").onclick=()=>$("#file").click();
+$("#file").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  note("Lecture du PDF...");
+  try{
+    const lines=await extract(f);
+    S.raw=lines.map(c=>c.join(" | ")).join("\n");
+    const found=parse(lines);
+    if(!lines.length){note("Aucun texte trouvé. Le PDF est probablement une image scannée (OCR nécessaire).");save();return;}
+    const have=new Set(S.clients.map(c=>c.phone+c.name));
+    const fresh=found.filter(c=>!have.has(c.phone+c.name)).map(c=>{const p=S.places[c.phone];if(p){c.lat=p.lat;c.lng=p.lng;}return c;});
+    S.clients=S.clients.concat(fresh);save();render();
+    note(fresh.length?`${fresh.length} clients ajoutés. Vérifie les noms et adresses.`:"Aucun client reconnu. Touche Texte extrait et envoie-moi ce texte.");
+  }catch(err){note("Erreur de lecture du PDF : "+(err&&err.message||err));}
+};
+$("#raw").onclick=()=>{$("#rawtxt").textContent=S.raw||"Importe un PDF d’abord.";$("#rawdlg").showModal();};
+$("#rawclose").onclick=()=>$("#rawdlg").close();
+let armed=false;
+$("#reset").onclick=e=>{
+  if(!armed){armed=true;e.target.textContent="Sûr ? Retouche";setTimeout(()=>{armed=false;$("#reset").textContent="Nouvelle journée";},3500);return;}
+  S.clients=[];S.raw="";save();render();armed=false;e.target.textContent="Nouvelle journée";note("Liste vidée.");
+};
+function openEdit(id){
+  editing=id;const c=S.clients.find(x=>x.id===id)||{name:"",phone:"",address:"",amount:"",note:""};
+  $("#dt").textContent=id?"Modifier le client":"Nouveau client";
+  $("#f1").value=c.name;$("#f2").value=c.phone;$("#f3").value=c.address;$("#f4").value=c.amount||"";$("#f5").value=c.note||"";
+  $("#del").style.display=id?"":"none";$("#dlg").showModal();
+}
+$("#add").onclick=()=>openEdit(null);
+$("#cancel").onclick=()=>$("#dlg").close();
+$("#save").onclick=()=>{
+  const d={name:$("#f1").value.trim()||"Client",phone:$("#f2").value.replace(/\D/g,"").slice(-8),address:$("#f3").value.trim(),amount:parseFloat($("#f4").value)||0,note:$("#f5").value.trim()};
+  if(editing)Object.assign(S.clients.find(x=>x.id===editing),d);else S.clients.push({id:uid(),status:"todo",...d});
+  save();render();$("#dlg").close();
+};
+$("#del").onclick=()=>{S.clients=S.clients.filter(x=>x.id!==editing);save();render();$("#dlg").close();};
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.s){const[id,k]=b.dataset.s.split(":");const c=S.clients.find(x=>x.id===id);c.status=c.status===k?"todo":k;c.t=c.status==="todo"?"":new Date().toTimeString().slice(0,5);save();render();}
+  else if(b.dataset.e)openEdit(b.dataset.e);
+  else if(b.dataset.p)pin(b.dataset.p);
+  else if(b.dataset.today){setDay(TODAY());render();}
+  else if(b.dataset.go)go(b.dataset.go,b);
+  else if(b.dataset.lang)setLang(b.dataset.lang);
+  else if(b.dataset.tab)setTab(b.dataset.tab);
+  else if(b.dataset.acc)pickAcc(b.dataset.acc);
+  else if(b.dataset.f){S.filter=b.dataset.f;render();}
+});
+$("#q").oninput=render;
+try{const th=localStorage.getItem("th");if(th)document.documentElement.dataset.theme=th;}catch(e){}
+$("#th").onclick=()=>{const d=document.documentElement,dark=d.dataset.theme?d.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;d.dataset.theme=dark?"light":"dark";try{localStorage.setItem("th",d.dataset.theme);}catch(e){}};
+async function shareSum(){
+  const cl=S.clients,n=k=>cl.filter(c=>c.status===k).length;
+  const cash=cl.filter(c=>c.status==="done").reduce((a,c)=>a+(+c.amount||0),0);
+  const lst=k=>cl.filter(c=>c.status===k).map(c=>"- "+c.name+" "+c.phone).join("\n");
+  let t=`Résumé ${S.date}${S.prof?" · "+S.prof.name+" · "+S.prof.company:""}\nLivrés : ${n("done")}/${cl.length}\nEncaissé : ${money(cash)}\nAbsents : ${n("absent")}\nReportés : ${n("later")}\nRetours : ${n("ret")}`;
+  {const b=bilan();t+="\nTotal livreur : "+money(b.liv)+"\nTotal société : "+money(b.soc);}
+  if(n("ret"))t+="\n\nRetours :\n"+lst("ret");
+  if(n("absent"))t+="\n\nAbsents :\n"+lst("absent");
+  try{if(navigator.share){await navigator.share({text:t});return;}await navigator.clipboard.writeText(t);note("Résumé copié.");}
+  catch(e){if(e&&e.name==="AbortError")return;$("#rawtxt").textContent=t;$("#rawdlg").showModal();}
+};
+/* position GPS enregistrée par client, reprise les jours suivants */
+function pin(id){
+  if(!navigator.geolocation){note("GPS indisponible.");return;}
+  note("Recherche de ta position...");
+  navigator.geolocation.getCurrentPosition(p=>{
+    const c=S.clients.find(x=>x.id===id);c.lat=+p.coords.latitude.toFixed(6);c.lng=+p.coords.longitude.toFixed(6);
+    S.places[c.phone]={lat:c.lat,lng:c.lng};save();render();note("Position enregistrée pour "+c.name+". Elle sera reprise les jours suivants.");
+  },()=>note("Position refusée. Active le GPS et autorise l’app."),{enableHighAccuracy:true,timeout:15000});
+}
+$("#map").onclick=()=>{
+  const pts=S.clients.filter(c=>c.lat&&(c.status==="todo"||c.status==="later")).map(c=>c.lat+","+c.lng).slice(0,20);
+  if(!pts.length){note("Aucune position enregistrée pour les clients à faire. Touche Position quand tu es chez le client.");return;}
+  const a=document.createElement("a");a.href="https://www.google.com/maps/dir/"+pts.join("/");a.target="_blank";a.rel="noopener";a.click();
+};
+/* calendrier */
+function drawCal(){
+  const v=S.view,y=v.getFullYear(),m=v.getMonth();
+  $("#cm").textContent=v.toLocaleDateString(LOC(),{month:"long",year:"numeric"});
+  const first=(new Date(y,m,1).getDay()+6)%7,len=new Date(y,m+1,0).getDate();
+  let h=[...Array(7)].map((_,i)=>new Date(2024,0,1+i).toLocaleDateString(LOC(),{weekday:"narrow"})).map(x=>`<b style="text-align:center;color:var(--mut)">${x}</b>`).join("")+"<span></span>".repeat(first);
+  for(let d=1;d<=len;d++){
+    const k=iso(new Date(y,m,d)),day=S.days[k],done=day?day.clients.filter(c=>c.status==="done").length:0;
+    h+=`<button data-d="${k}" class="${day?"has":""} ${k===S.date?"sel":""}">${d}<small>${day?done+"/"+day.clients.length:""}</small></button>`;
+  }
+  $("#cg").innerHTML=h;
+}
+$("#cal").onclick=()=>{S.view=new Date(S.date+"T12:00:00");drawCal();$("#caldlg").showModal();};
+$("#cp").onclick=()=>{S.view=new Date(S.view.getFullYear(),S.view.getMonth()-1,1);drawCal();};
+$("#cn").onclick=()=>{S.view=new Date(S.view.getFullYear(),S.view.getMonth()+1,1);drawCal();};
+$("#ct").onclick=()=>{setDay(TODAY());render();$("#caldlg").close();};
+$("#cc").onclick=()=>$("#caldlg").close();
+$("#cg").onclick=e=>{const b=e.target.closest("button");if(!b)return;setDay(b.dataset.d);render();$("#caldlg").close();};
+/* profil et mot de passe (verrou local sur ce téléphone) */
+async function sha(s){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}catch(e){return "p:"+btoa(unescape(encodeURIComponent(s)));}}
+function showLock(){
+  const first=!S.prof;
+  $("#lock").classList.add("on");$("#p3").value="";$("#lm").textContent="";
+  $("#setup").style.display=first?"":"none";$("#lforg").style.display=first?"none":"";
+  $("#ls").textContent=first?"Crée ton profil. Le mot de passe protège l’accès à l’app sur ce téléphone.":"Entre ton mot de passe.";
+  $("#lgo").textContent=first?"Créer mon profil":"Entrer";
+}
+$("#lgo").onclick=async()=>{
+  const pw=$("#p3").value;
+  if(!S.prof){
+    const n=$("#p1").value.trim(),co=$("#p2").value.trim();
+    if(!n||!co||pw.length<4){$("#lm").textContent="Nom, société et mot de passe (4 caractères minimum) sont obligatoires.";return;}
+    const salt=uid();S.prof={name:n,company:co,salt,hash:await sha(salt+pw)};save();
+  }else if(await sha(S.prof.salt+pw)!==S.prof.hash){$("#lm").textContent="Mot de passe incorrect.";return;}
+  $("#lock").classList.remove("on");render();
+};
+$("#p3").onkeydown=e=>{if(e.key==="Enter")$("#lgo").click();};
+let fg=false;
+$("#lforg").onclick=e=>{
+  if(!fg){fg=true;e.target.textContent="Ça efface TOUTES les données. Retouche pour confirmer";setTimeout(()=>{fg=false;$("#lforg").textContent="Mot de passe oublié";},4000);return;}
+  try{localStorage.removeItem(KEY);}catch(x){}
+  S.prof=null;S.days={};S.places={};S.raw="";setDay(TODAY());fg=false;e.target.textContent="Mot de passe oublié";showLock();
+};
+$("#prof").onclick=()=>{$("#q1").value=S.prof.name;$("#q2").value=S.prof.company;$("#q3").value="";$("#prm").style.display=S.prof.hash?"":"none";$("#profdlg").showModal();};
+$("#pcancel").onclick=()=>$("#profdlg").close();
+$("#plock").onclick=()=>{$("#profdlg").close();showLock();};
+$("#psave").onclick=async()=>{
+  const nn=$("#q1").value.trim()||S.prof.name;
+  if(ACC.some(x=>x.name.toLowerCase()===nn.toLowerCase()&&!KEY.endsWith(":"+x.id))){note("Ce nom existe déjà.");return;}
+  S.prof.name=nn;{const a=ACC.find(x=>KEY.endsWith(":"+x.id));if(a){a.name=nn;accSave();}}S.prof.company=$("#q2").value.trim()||S.prof.company;
+  const pw=$("#q3").value;
+  if(pw){if(pw.length<4){note("Mot de passe : 4 caractères minimum.");return;}S.prof.salt=S.prof.salt||uid();S.prof.hash=await sha(S.prof.salt+pw);}
+  save();render();$("#profdlg").close();
+};
+/* barre d’outils */
+const IC={imp:'<path d="M12 16V4M6 10l6-6 6 6M4 20h16"/>',add:'<path d="M12 5v14M5 12h14"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',map:'<path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',sum:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'};
+function buildNav(){$("#nav").innerHTML=[["imp","Importer"],["add","Ajouter"],["cal","Calendrier"],["map","Carte"],["sum","Bilan"],["set","Réglages"]].map(([k,l])=>`<button data-go="${k}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg><span>${l}</span></button>`).join("");}
+function go(id,b){
+  if(id==="set"){$("#setdlg").showModal();return;}
+  if(id==="reset"){
+    if(!armed){armed=true;b.textContent="Sûr ? Retouche";setTimeout(()=>{armed=false;b.textContent="Vider la journée";},3500);return;}
+    armed=false;b.textContent="Vider la journée";S.clients=[];S.raw="";save();render();note("Liste vidée.");$("#setdlg").close();return;
+  }
+  if(id!=="th")$("#setdlg").close();
+  $("#"+id).click();
+}
+$("#setclose").onclick=()=>$("#setdlg").close();
+/* langues : français / arabe */
+const AR={"Tournée du jour":"جولة اليوم","Tournée":"الجولة","En cours":"قيد التنفيذ","Livré":"تم التسليم","Absent":"غائب","Reporté":"مؤجل","Retour":"مرتجع","Encaissé":"المقبوض","Encore à encaisser":"باقي للقبض","Chercher nom, téléphone, adresse":"ابحث بالاسم أو الهاتف أو العنوان","Chercher":"بحث","Résumé":"ملخص","Avancement":"التقدم","Outils":"الأدوات","Tous":"الكل","À faire":"للإنجاز","Adresse non trouvée":"العنوان غير موجود","Payé":"مدفوع","Prochain arrêt":"المحطة التالية","Appel":"اتصال","WhatsApp":"واتساب","Position":"الموقع","Position ✓":"الموقع ✓","Modifier":"تعديل","Aucun client dans ce filtre.":"لا يوجد حرفاء في هذا الفلتر.","Aucune liste pour le moment.":"لا توجد قائمة حاليا.","Touche Importer PDF pour charger la liste de la société.":"اضغط على استيراد لتحميل قائمة الشركة بصيغة PDF.","Tu consultes une autre journée":"أنت تتصفح يوما آخر","Aujourd’hui":"اليوم","Client":"حريف","Modifier le client":"تعديل الحريف","Nouveau client":"حريف جديد","Nom":"الاسم","Téléphone":"الهاتف","Adresse":"العنوان","Montant à encaisser (DT)":"المبلغ المطلوب قبضه (دينار)","Note":"ملاحظة","Supprimer":"حذف","Annuler":"إلغاء","Enregistrer":"حفظ","Texte extrait du PDF":"النص المستخرج من PDF","Les colonnes sont séparées par |":"الأعمدة مفصولة بـ |","Fermer":"إغلاق","Ton nom":"اسمك","Société de livraison":"شركة التوصيل","Mot de passe":"كلمة السر","Entrer":"دخول","Mot de passe oublié":"نسيت كلمة السر","Créer mon profil":"إنشاء حسابي","Crée ton profil. Le mot de passe protège l’accès à l’app sur ce téléphone.":"أنشئ حسابك. كلمة السر تحمي الدخول إلى التطبيق على هذا الهاتف.","Entre ton mot de passe.":"أدخل كلمة السر.","Nom, société et mot de passe (4 caractères minimum) sont obligatoires.":"الاسم والشركة وكلمة السر (4 أحرف على الأقل) إجبارية.","Mot de passe incorrect.":"كلمة السر غير صحيحة.","Ça efface TOUTES les données. Retouche pour confirmer":"هذا يمسح كل المعطيات. اضغط مرة أخرى للتأكيد","Mois précédent":"الشهر السابق","Mois suivant":"الشهر التالي","Profil":"الحساب","Nouveau mot de passe (vide = inchangé)":"كلمة سر جديدة (فارغ = بدون تغيير)","Verrouiller":"قفل","Mot de passe : 4 caractères minimum.":"كلمة السر: 4 أحرف على الأقل.","Lecture du PDF...":"جاري قراءة الـ PDF...","Aucun texte trouvé. Le PDF est probablement une image scannée (OCR nécessaire).":"لم يتم العثور على نص. الملف على الأغلب صورة ممسوحة (يحتاج OCR).","Aucun client reconnu. Touche Texte extrait et envoie-moi ce texte.":"لم يتم التعرف على أي حريف. افتح النص المستخرج من الإعدادات وأرسله.","Liste vidée.":"تم إفراغ القائمة.","GPS indisponible.":"GPS غير متوفر.","Recherche de ta position...":"جاري تحديد موقعك...","Position refusée. Active le GPS et autorise l’app.":"تم رفض الموقع. فعّل GPS واسمح للتطبيق.","Aucune position enregistrée pour les clients à faire. Touche Position quand tu es chez le client.":"لا توجد مواقع محفوظة للحرفاء المتبقين. اضغط على «الموقع» عند الحريف.","Résumé copié.":"تم نسخ الملخص.","Importer":"استيراد","Ajouter":"إضافة","Calendrier":"الرزنامة","Carte":"الخريطة","Réglages":"الإعدادات","Langue":"اللغة","Affichage":"العرض","Clair / sombre":"فاتح / داكن","Compte":"الحساب","Profil et mot de passe":"الحساب وكلمة السر","Données":"المعطيات","Vider la journée":"إفراغ اليوم","Sûr ? Retouche":"متأكد؟ اضغط مرة أخرى"};
+/* comptes multiples : chacun a son nom, son mot de passe et ses données */
+const ACCK="livreur-acc";
+let ACC=[],LM="in";
+function accSave(){try{localStorage.setItem(ACCK,JSON.stringify(ACC));}catch(e){}}
+function migrate(){
+  try{ACC=JSON.parse(localStorage.getItem(ACCK)||"[]");}catch(e){ACC=[];}
+  try{const t=localStorage.getItem("livreur-v1");
+    if(t&&!ACC.length){const d=JSON.parse(t);if(d.prof){const id=uid();ACC.push({id,name:d.prof.name});localStorage.setItem("livreur-v1:"+id,t);localStorage.removeItem("livreur-v1");accSave();}}
+  }catch(e){}
+}
+function setTab(m){
+  LM=m;
+  document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tab===m));
+  $("#setup").style.display=m==="new"?"":"none";
+  $("#lforg").style.display=m==="in"?"":"none";
+  $("#ls").textContent=m==="new"?"Crée ton compte en 3 champs. Chaque compte a ses propres données sur ce téléphone.":"Entre ton nom et ton mot de passe.";
+  $("#lgo").textContent=m==="new"?"Créer mon compte":"Entrer";
+  $("#lm").textContent="";
+}
+function showLock(){$("#lock").classList.add("on");["p1","p2","p3"].forEach(i=>$("#"+i).value="");setTab(ACC.length?"in":"new");}
+function enter(id,d){
+  KEY="livreur-v1:"+id;
+  S.days=d.days||{};S.places=d.places||{};S.rates=d.rates||{};S.prof=d.prof;S.raw=d.raw||"";S.filter="all";
+  $("#q").value="";setDay(TODAY());save();
+  $("#lock").classList.remove("on");["p1","p2","p3"].forEach(i=>$("#"+i).value="");render();
+}
+$("#lgo").onclick=async()=>{
+  const n=$("#p1").value.trim(),pw=$("#p3").value,lm=$("#lm");
+  if(LM==="new"){
+    const co=$("#p2").value.trim();
+    if(!n||!co||pw.length<4){lm.textContent="Nom, société et mot de passe (4 caractères minimum) sont obligatoires.";return;}
+    if(ACC.some(a=>a.name.toLowerCase()===n.toLowerCase())){lm.textContent="Ce nom existe déjà.";return;}
+    const id=uid(),salt=uid();
+    ACC.push({id,name:n});accSave();
+    enter(id,{prof:{name:n,company:co,salt,hash:await sha(salt+pw)}});
+  }else{
+    const a=ACC.find(x=>x.name.toLowerCase()===n.toLowerCase());
+    let d=null;try{d=JSON.parse(localStorage.getItem("livreur-v1:"+(a&&a.id)));}catch(e){}
+    if(!a||!d||!d.prof||await sha(d.prof.salt+pw)!==d.prof.hash){lm.textContent="Nom ou mot de passe incorrect.";return;}
+    enter(a.id,d);
+  }
+};
+$("#lforg").onclick=e=>{
+  const n=$("#p1").value.trim(),a=ACC.find(x=>x.name.toLowerCase()===n.toLowerCase());
+  if(!a){$("#lm").textContent="Écris ton nom puis retouche.";return;}
+  if(!fg){fg=true;e.target.textContent="Ça efface ce compte et ses données. Retouche pour confirmer";setTimeout(()=>{fg=false;$("#lforg").textContent="Mot de passe oublié";},4000);return;}
+  try{localStorage.removeItem("livreur-v1:"+a.id);}catch(x){}
+  ACC=ACC.filter(x=>x!==a);accSave();fg=false;e.target.textContent="Mot de passe oublié";
+  $("#p3").value="";if(!ACC.length)setTab("new");$("#lm").textContent="Compte supprimé.";
+};
+Object.assign(AR,{"Nom d’utilisateur":"اسم المستخدم","Connexion":"تسجيل الدخول","Créer un compte":"إنشاء حساب","Créer mon compte":"إنشاء حسابي","Crée ton compte en 3 champs. Chaque compte a ses propres données sur ce téléphone.":"أنشئ حسابك في 3 خانات. لكل حساب معطياته الخاصة على هذا الهاتف.","Entre ton nom et ton mot de passe.":"أدخل اسمك وكلمة السر.","Ce nom existe déjà.":"هذا الاسم موجود بالفعل.","Nom ou mot de passe incorrect.":"الاسم أو كلمة السر غير صحيحة.","Écris ton nom puis retouche.":"اكتب اسمك ثم اضغط مرة أخرى.","Ça efface ce compte et ses données. Retouche pour confirmer":"هذا يمسح الحساب ومعطياته. اضغط مرة أخرى للتأكيد","Compte supprimé.":"تم حذف الحساب."});
+/* mot de passe optionnel : par défaut aucun, à activer dans le profil */
+let SEL=null;
+const acc=id=>ACC.find(a=>a.id===id);
+function blob(id){try{return JSON.parse(localStorage.getItem("livreur-v1:"+id));}catch(e){return null;}}
+function setTab(m){
+  LM=m;SEL=null;
+  document.querySelectorAll("#tabs [data-tab]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tab===m));
+  $("#tabs").style.display=ACC.length?"":"none";
+  $("#alist").style.display=m==="in"?"":"none";
+  $("#nmbox").style.display=$("#setup").style.display=m==="new"?"":"none";
+  $("#pwbox").style.display=$("#lforg").style.display=$("#lback").style.display="none";
+  $("#lgo").style.display=m==="new"?"":"none";
+  $("#lgo").textContent="Créer mon compte";
+  $("#lm").textContent="";
+  $("#ls").textContent=m==="new"?"Crée ton compte : nom et société. Le mot de passe est optionnel (dans Réglages).":"Choisis ton compte.";
+  if(m==="in"){
+    const l=$("#alist");l.innerHTML="";
+    ACC.forEach(a=>{const b=document.createElement("button");b.dataset.acc=a.id;b.textContent=a.name;b.style.cssText="width:100%;margin:4px 0;justify-content:flex-start;font-weight:600";l.appendChild(b);});
+  }
+}
+function showLock(){$("#lock").classList.add("on");["p1","p2","p3"].forEach(i=>$("#"+i).value="");setTab(ACC.length?"in":"new");}
+function pickAcc(id){
+  const a=acc(id),d=blob(id);
+  if(!a||!d||!d.prof){$("#lm").textContent="Compte introuvable.";return;}
+  if(!d.prof.hash){enter(id,d);return;}
+  SEL=id;
+  $("#tabs").style.display=$("#alist").style.display="none";
+  $("#pwbox").style.display=$("#lgo").style.display=$("#lforg").style.display=$("#lback").style.display="";
+  $("#lgo").textContent="Entrer";$("#ls").textContent=a.name;
+  $("#p3").value="";$("#lm").textContent="";$("#p3").focus();
+}
+function autoEnter(){
+  if(ACC.length===1){const d=blob(ACC[0].id);if(d&&d.prof&&!d.prof.hash){enter(ACC[0].id,d);return;}}
+  showLock();
+}
+$("#lgo").onclick=async()=>{
+  const lm=$("#lm");
+  if(SEL){
+    const d=blob(SEL);
+    if(!d||await sha(d.prof.salt+$("#p3").value)!==d.prof.hash){lm.textContent="Mot de passe incorrect.";return;}
+    enter(SEL,d);return;
+  }
+  const n=$("#p1").value.trim(),co=$("#p2").value.trim();
+  if(!n||!co){lm.textContent="Nom et société sont obligatoires.";return;}
+  if(ACC.some(a=>a.name.toLowerCase()===n.toLowerCase())){lm.textContent="Ce nom existe déjà.";return;}
+  const id=uid();ACC.push({id,name:n});accSave();enter(id,{prof:{name:n,company:co}});
+};
+$("#lforg").onclick=e=>{
+  const a=acc(SEL);if(!a)return;
+  if(!fg){fg=true;e.target.textContent="Ça efface ce compte et ses données. Retouche pour confirmer";setTimeout(()=>{fg=false;$("#lforg").textContent="Mot de passe oublié";},4000);return;}
+  try{localStorage.removeItem("livreur-v1:"+a.id);}catch(x){}
+  ACC=ACC.filter(x=>x!==a);accSave();fg=false;e.target.textContent="Mot de passe oublié";
+  setTab(ACC.length?"in":"new");$("#lm").textContent="Compte supprimé.";
+};
+$("#prm").onclick=()=>{delete S.prof.hash;delete S.prof.salt;save();$("#profdlg").close();note("Mot de passe retiré.");};
+Object.assign(AR,{"Crée ton compte : nom et société. Le mot de passe est optionnel (dans Réglages).":"أنشئ حسابك: الاسم والشركة. كلمة السر اختيارية (من الإعدادات).","Choisis ton compte.":"اختر حسابك.","Nom et société sont obligatoires.":"الاسم والشركة إجباريان.","Compte introuvable.":"الحساب غير موجود.","Autre compte":"حساب آخر","Changer de compte":"تغيير الحساب","Retirer le mot de passe":"إزالة كلمة السر","Mot de passe (optionnel, vide = inchangé)":"كلمة السر (اختيارية، فارغ = بدون تغيير)","Mot de passe retiré.":"تمت إزالة كلمة السر."});
+/* feuilles du bas : on ferme en balayant vers le bas ou en touchant à l’extérieur */
+document.querySelectorAll("dialog").forEach(d=>{
+  let y0=0,dy=0,on=false,t0=0;
+  d.addEventListener("touchstart",e=>{
+    dy=0;on=!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.nodeName)&&d.scrollTop<=0;
+    y0=e.touches[0].clientY;t0=Date.now();
+  },{passive:true});
+  d.addEventListener("touchmove",e=>{
+    if(!on)return;
+    dy=e.touches[0].clientY-y0;
+    if(dy>0){e.preventDefault();d.style.transition="none";d.style.setProperty("--dy",dy+"px");}
+  },{passive:false});
+  d.addEventListener("touchend",()=>{
+    if(!on)return;on=false;d.style.transition="";
+    if(dy>110||(dy>40&&Date.now()-t0<250)){
+      d.style.setProperty("--dy","100%");
+      setTimeout(()=>{d.close();d.style.setProperty("--dy","0px");},170);
+    }else d.style.setProperty("--dy","0px");
+  });
+  d.addEventListener("click",e=>{
+    if(e.target!==d)return;
+    const r=d.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();
+  });
+});
+/* design pro : icônes vectorielles cohérentes */
+const ICO={phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',chat:'<path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.2-4.6A8 8 0 1 1 21 12z"/>',nav:'<path d="M3 11l18-8-8 18-2-8z"/>',pin:'<path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',userx:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0M17 9l5 5M22 9l-5 5"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>'};
+const SI={todo:"clock",done:"check",absent:"userx",later:"cal",ret:"undo"};
+const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[n]}</svg>`;
+Object.assign(IC,{imp:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 14l3-3 3 3"/>',add:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0M19 8v6M16 11h6"/>',sum:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',set:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>'});
+/* idées inspirées d’OptimoRoute : message client, parcours optimisé, stats du mois */
+function msgFor(c){
+  const p=S.prof||{name:"",company:""};
+  return LANG==="ar"?`السلام عليكم ${c.name}، أنا ${p.name} موزّع من شركة ${p.company}. سأوصل طردكم اليوم، يرجى التواجد على الهاتف. شكرا.`:`Bonjour ${c.name}, je suis ${p.name}, livreur de ${p.company}. Je passe vous livrer votre colis aujourd’hui, merci d’être joignable.`;
+}
+function nn(from,pts){
+  const out=[],rest=pts.slice();let cur=from;
+  while(rest.length){
+    let bi=0,bd=Infinity;
+    rest.forEach((c,i)=>{const d=(c.lat-cur.lat)**2+((c.lng-cur.lng)*Math.cos(cur.lat*Math.PI/180))**2;if(d<bd){bd=d;bi=i;}});
+    cur=rest.splice(bi,1)[0];out.push(cur);
+  }
+  return out;
+}
+$("#map").onclick=()=>{
+  const open=S.clients.filter(c=>c.lat&&(c.status==="todo"||c.status==="later"));
+  if(!open.length){note("Aucune position enregistrée pour les clients à faire. Touche Position quand tu es chez le client.");return;}
+  const run=from=>{
+    const ord=nn(from||open[0],open),set=new Set(ord);
+    S.clients=ord.concat(S.clients.filter(c=>!set.has(c)));save();render();
+    const a=document.createElement("a");a.href="https://www.google.com/maps/dir/"+ord.slice(0,20).map(c=>c.lat+","+c.lng).join("/");a.target="_blank";a.rel="noopener";a.click();
+    note("Ordre optimisé : du plus proche au plus loin.");
+  };
+  if(!navigator.geolocation){run();return;}
+  note("Recherche de ta position...");
+  navigator.geolocation.getCurrentPosition(p=>run({lat:p.coords.latitude,lng:p.coords.longitude}),()=>run(),{timeout:8000});
+};
+function monthBlock(){
+  const p=S.date.slice(0,7);let d=0,r=0;
+  Object.keys(S.days).filter(k=>k.startsWith(p)).forEach(k=>S.days[k].clients.forEach(c=>{if(c.status==="done")d++;else if(c.status==="ret")r++;}));
+  return `<div class="tot"><div><span>Ce mois</span><b>${d} / ${r}</b></div><div class="tag"><span>Livrés / retours</span></div><div class="big"><span>Livreur ce mois</span><b>${money(d*nv("r1")+r*nv("r3"))}</b></div></div>`;
+}
+Object.assign(AR,{"Ordre optimisé : du plus proche au plus loin.":"تم ترتيب المحطات: من الأقرب إلى الأبعد.","Ce mois":"هذا الشهر","Livrés / retours":"المسلّمة / المرتجعة","Livreur ce mois":"مجموع الموزّع هذا الشهر"});
+/* bilan : totaux livreur / société */
+const nv=k=>parseFloat(S.rates[k])||0;
+function bilan(){
+  const d=S.clients.filter(c=>c.status==="done"),r=S.clients.filter(c=>c.status==="ret").length;
+  const cash=d.reduce((a,c)=>a+(+c.amount||0),0),liv=d.length*nv("r1")+r*nv("r3");
+  return{d:d.length,r,liv,soc:cash-liv,cash};
+}
+function drawTot(){
+  const b=bilan();
+  $("#btot").innerHTML=`<div class="tot"><div><span>Colis livrés</span><b>${b.d}</b></div><div><span>Retours</span><b>${b.r}</b></div><div><span>Encaissé des clients</span><b>${money(b.cash)}</b></div></div><div class="tot"><div class="big"><span>Total livreur</span><b>${money(b.liv)}</b></div><div class="big"><span>Total société</span><b>${money(b.soc)}</b></div><div class="tag"><span>Total société = encaissé − total livreur</span></div>${b.soc<0?'<div class="tag"><span>La société te doit ce montant (négatif).</span></div>':""}</div>${monthBlock()}`;
+}
+$("#sum").onclick=()=>{
+  ["r1","r3"].forEach(k=>$("#"+k).value=S.rates[k]||"");
+  $("#bsub").textContent=new Date(S.date+"T12:00:00").toLocaleDateString(LOC(),{weekday:"long",day:"numeric",month:"long"});
+  drawTot();$("#bildlg").showModal();
+};
+["r1","r3"].forEach(k=>$("#"+k).oninput=e=>{S.rates[k]=e.target.value;save();drawTot();});
+$("#bshare").onclick=shareSum;
+$("#bclose").onclick=()=>$("#bildlg").close();
+Object.assign(AR,{"Ce que tu prends (laisse vide si 0)":"ما تأخذه أنت (اتركه فارغا إذا كان 0)","Tarif par colis livré":"التعريفة لكل طرد مسلَّم","Tarif par retour":"التعريفة لكل مرتجع","Total société = encaissé − total livreur":"مجموع الشركة = المقبوض − مجموع الموزّع","La société te doit ce montant (négatif).":"الشركة مدينة لك بهذا المبلغ (سالب)."});
+Object.assign(AR,{"Bilan":"الحصيلة","Bilan du jour":"حصيلة اليوم","Tarifs (laisse vide si 0)":"التعريفات (اتركها فارغة إذا كانت 0)","Livreur / livré":"الموزّع / لكل طرد مسلّم","Société / livré":"الشركة / لكل طرد مسلّم","Livreur / retour":"الموزّع / لكل مرتجع","Société / retour":"الشركة / لكل مرتجع","Colis livrés":"الطرود المسلّمة","Retours":"المرتجعات","Encaissé des clients":"المقبوض من الحرفاء","Total livreur":"مجموع الموزّع","Total société":"مجموع الشركة","Partager":"مشاركة"});
+const PAT=[
+  [/^Salut (.+)$/,m=>"مرحبا "+m[1]],
+  [/^(\d+) clients ajoutés\./,m=>"تمت إضافة "+m[1]+" حريف. راجع الأسماء والعناوين."],
+  [/^Erreur de lecture du PDF : (.*)$/,m=>"خطأ في قراءة PDF : "+m[1]],
+  [/^Position enregistrée pour (.+)\. Elle sera/,m=>"تم حفظ موقع "+m[1]+". سيُستعمل في الأيام القادمة."]
+];
+let LANG="fr";
+const LOC=()=>LANG==="ar"?"ar-TN":"fr-FR";
+function tr(s){
+  if(LANG!=="ar")return s;
+  const k=s.trim();if(!k)return s;
+  if(AR[k])return s.replace(k,AR[k]);
+  for(const [re,f] of PAT){const m=k.match(re);if(m)return s.replace(k,f(m));}
+  return s;
+}
+function walk(root){
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+  while((n=w.nextNode())){
+    if(/^(SCRIPT|STYLE|PRE|TEXTAREA)$/.test(n.parentNode.nodeName))continue;
+    if(n.__o===undefined||n.__t!==n.nodeValue)n.__o=n.nodeValue;
+    const v=tr(n.__o);if(v!==n.nodeValue)n.nodeValue=v;
+    n.__t=n.nodeValue;
+  }
+  root.querySelectorAll("[placeholder],[aria-label]").forEach(e=>{
+    e.__a=e.__a||{};
+    for(const a of ["placeholder","aria-label"])if(e.hasAttribute(a)){if(e.__a[a]===undefined)e.__a[a]=e.getAttribute(a);e.setAttribute(a,tr(e.__a[a]));}
+  });
+}
+const MOPT={childList:true,subtree:true,characterData:true};
+const mo=new MutationObserver(()=>{mo.disconnect();walk(document.body);mo.observe(document.body,MOPT);});
+function setLang(l){
+  LANG=l;try{localStorage.setItem("lang",l);}catch(e){}
+  const d=document.documentElement;d.lang=l;d.dir=l==="ar"?"rtl":"ltr";
+  document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===l));
+  mo.disconnect();render();walk(document.body);
+  if(l==="ar")mo.observe(document.body,MOPT);
+}
+let L0="fr";try{L0=localStorage.getItem("lang")||"fr";}catch(e){}
+migrate();buildNav();setLang(L0);autoEnter();
+</script>
+</body>
+</html>
