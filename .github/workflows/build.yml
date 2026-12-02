@@ -17,8 +17,15 @@ jobs:
       - run: npm install
       - name: Prepare web files (offline, no CDN)
         run: |
+          SRC=$(find . -name index.html -not -path "./node_modules/*" -not -path "./android/*" -not -path "./www/*" | head -n 1)
+          if [ -z "$SRC" ]; then
+            echo "ERREUR: index.html est introuvable dans le depot GitHub. Envoie le fichier index.html (a la racine ou dans src/)."
+            ls -la
+            exit 1
+          fi
+          echo "Fichier utilise: $SRC"
           mkdir -p www
-          cp src/index.html www/index.html
+          cp "$SRC" www/index.html
           cp node_modules/pdfjs-dist/build/pdf.min.js node_modules/pdfjs-dist/build/pdf.worker.min.js www/
           sed -i 's#https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/##g' www/index.html
           sed -i '/fonts.googleapis.com/d' www/index.html
